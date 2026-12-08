@@ -55,6 +55,19 @@ def patch_hbb_config(repo_root: Path):
 
 
 def patch_windows_metadata(repo_root: Path):
+    # 0. Compiled Windows executable / process name (BINARY_NAME -> WacomDesk.exe)
+    cmake_file = repo_root / "flutter" / "windows" / "CMakeLists.txt"
+    if cmake_file.is_file():
+        text = read_text(cmake_file)
+        new_text = re.sub(
+            r'set\(\s*BINARY_NAME\s+"[^"]*"\s*\)',
+            f'set(BINARY_NAME "{APP_DISPLAY_NAME}")',
+            text,
+        )
+        if new_text != text:
+            write_text(cmake_file, new_text)
+            print(f"[OK] Patched BINARY_NAME -> {APP_DISPLAY_NAME} in {cmake_file}")
+
     # 1. Window title in Flutter Windows runner
     main_cpp = repo_root / "flutter" / "windows" / "runner" / "main.cpp"
     if main_cpp.is_file():
